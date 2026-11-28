@@ -1,38 +1,15 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Cricket Phone Controller</title><link rel="stylesheet" href="style.css">
-</head>
-<body class="phone-body">
-<header><div class="brand">CRICKET <span>CONTROLLER</span></div><div id="phone-state">Not connected</div></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cricket Phone Controller</title><link rel="stylesheet" href="style.css"></head>
+<body class="phone-body"><header><div class="brand">CRICKET <span>CONTROLLER</span></div><div id="phone-state">Not connected</div></header>
 <main class="phone-main">
-  <section class="panel">
-    <h2>Join laptop game</h2>
-    <label>Room code from laptop</label>
-    <input id="room-code" autocomplete="off" placeholder="Paste room code">
-    <button id="connect">Connect</button>
-    <p id="connect-msg">Keep both devices online.</p>
-  </section>
-  <section class="panel">
-    <h2>Motion controls</h2>
-    <p>Allow motion access, then swing your phone like a bat or make a bowling action.</p>
-    <button id="motion-permission">Enable Motion Sensor</button>
-    <div class="sensor-readout" id="sensor-readout">Motion: not enabled</div>
-  </section>
-  <section class="panel controls">
-    <h2>Touch controls</h2>
-    <div class="button-grid">
-      <button class="shot" data-action="shot" data-shot="defend">DEFEND</button>
-      <button class="shot" data-action="shot" data-shot="drive">DRIVE</button>
-      <button class="shot" data-action="shot" data-shot="loft">LOFT</button>
-      <button class="shot" data-action="shot" data-shot="pull">PULL</button>
-      <button class="bowl" data-action="bowl">BOWL</button>
-      <button class="run" data-action="run">RUN</button>
-    </div>
-    <p class="hint">For bowling, press BOWL or perform a quick forward arm movement. For batting, swing the phone or tap a shot.</p>
-  </section>
-</main>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="controller.js"></script>
-</body></html>
+<section class="panel"><h2>Join laptop game</h2><label>Room code from laptop</label><input id="room-code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste room code">
+<button id="connect">Connect to Laptop</button><p id="connect-msg">Enter the code shown on the laptop.</p></section>
+<section class="panel"><h2>Motion controls</h2><p>Allow motion access, then swing your phone like a bat or make a bowling action.</p>
+<button id="motion-permission">Enable Motion Sensor</button><div class="sensor-readout" id="sensor-readout">Motion: not enabled</div></section>
+<section class="panel controls"><h2>Touch controls</h2><div class="button-grid">
+<button class="shot" data-action="shot" data-shot="defend">DEFEND</button><button class="shot" data-action="shot" data-shot="drive">DRIVE</button>
+<button class="shot" data-action="shot" data-shot="loft">LOFT</button><button class="shot" data-action="shot" data-shot="pull">PULL</button>
+<button class="bowl" data-action="bowl">BOWL</button><button class="run" data-action="run">RUN</button></div>
+<p class="hint">Tap a shot button to bat. Tap BOWL to deliver. Motion controls are optional.</p></section></main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script><script src="controller.js"></script></body></html>
