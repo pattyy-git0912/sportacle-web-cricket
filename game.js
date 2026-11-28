@@ -58,7 +58,14 @@ function makePlayer(team,x,z,keeper=false){
  return root;
 }
 const batter=makePlayer('blue',0,10), bowler=makePlayer('red',0,-17);
-const umpire=makePlayer('red',-4,-3);umpire.scale.set(.85,.85,.85);
+// Fielding side: wicketkeeper, slips, ring and deep boundary fielders.
+const fielderSpots=[[-1.4,12],[-3.2,7],[-5.5,3],[4.8,5],[8,0],[-10,-3],[12,-9],[-17,8],[18,12]];
+const fielders=fielderSpots.map(([x,z],i)=>{const f=makePlayer('red',x,z,i===0);f.scale.set(.78,.78,.78);f.rotation.y=Math.PI+(i%3)*.18;return f});
+// Umpire: white shirt and dark trousers, standing beside the pitch.
+const umpire=makePlayer('red',-4,-3);umpire.scale.set(.82,.82,.82);
+umpire.userData.torso.children.forEach(o=>{if(o.material===M.red||o.material===M.red2)o.material=M.white});
+umpire.userData.legPivots.forEach(g=>g.children.forEach(o=>{if(o.material===M.red2)o.material=M.dark}));
+umpire.children.filter(o=>o.material===M.red).forEach(o=>o.material=M.white);
 const ball=sphere(scene,.22,M.ball,0,1.2,-8);let ballVel=new THREE.Vector3(),inFlight=false,shotType='drive',lastAction=0;
 let runs=0,wickets=0,balls=0,innings=1,target=0,mode='batting',choiceLine='middle',choiceLength='good';
 function hud(){ $('#runs').textContent=runs;$('#wickets').textContent=wickets;$('#overs').textContent=`${Math.floor(balls/6)}.${balls%6}`; }
@@ -81,21 +88,26 @@ function hit(kind='drive'){
  if(innings!==1){toast('You are bowling now');return}
  shotType=kind;let p=kind==='loft'?1.0:kind==='pull'?.85:kind==='defend'?.28:.72;
  ballVel.set((kind==='pull'?.22:kind==='drive'?.08:0)+(Math.random()-.5)*.12,kind==='loft'?.23:kind==='defend'?.025:.09,Math.max(.3,ballVel.z+p*.28));
- batter.userData.torso.rotation.x=-.3;batter.userData.batPivot.rotation.z=-1.35;batter.userData.armPivots[0].rotation.z=-1.1;toast(kind.toUpperCase()+'!');
+ batter.userData.torso.rotation.x=-.48;batter.userData.torso.rotation.z=kind==='pull'?.28:-.18;batter.userData.batPivot.rotation.z=kind==='defend'?-.55:-1.65;batter.userData.batPivot.rotation.x=kind==='loft'?.7:0;batter.userData.armPivots[0].rotation.z=-1.25;batter.userData.armPivots[1].rotation.z=.45;batter.userData.legPivots[0].rotation.x=-.22;batter.userData.legPivots[1].rotation.x=.18;toast(kind.toUpperCase()+'!');
 }
 function action(d){if(!d)return;if(d.type==='bowl')bowl();if(d.type==='shot')hit(d.shot||'drive');if(d.type==='run'&&inFlight&&innings===1){runs++;hud();toast('RUN!')}}
 $('#start-match').onclick=resetMatch;
 addEventListener('keydown',e=>{if(e.code==='KeyB')bowl();if(e.code==='Space')hit('drive');if(e.code==='KeyR')resetMatch()});
-function setupPeer(){if(!window.Peer){$('#connection').textContent='PeerJS failed to load';return}try{let peer=new Peer(undefined,{debug:1});peer.on('open',id=>{$('#room').textContent=id;$('#connection').textContent='Ready. Enter this code on your iPhone.';$('#status').textContent='Waiting for iPhone'});peer.on('connection',c=>{c.on('open',()=>{$('#connection').textContent='iPhone connected ✓';$('#status').textContent='Controller connected'});c.on('data',action);c.on('close',()=>{$('#connection').textContent='Phone disconnected'})});peer.on('error',e=>$('#connection').textContent='Peer error: '+e.type)}catch(e){$('#connection').textContent=e.message}}
+function setupPeer(){if(!window.Peer){$('#connection').textContent='PeerJS failed to load';return}let peer;function create(){const code=String(Math.floor(1000+Math.random()*9000));peer=new Peer(code,{debug:0});peer.on('open',id=>{$('#room').textContent=id;$('#connection').textContent='Scan QR on phone or enter 4-digit code';$('#status').textContent='Waiting for iPhone';const url=new URL('controller.html',location.href);url.searchParams.set('room',id);const qr=$('#room-qr');if(qr&&window.QRCode){qr.innerHTML='';new QRCode(qr,{text:url.href,width:116,height:116})}});peer.on('connection',c=>{c.on('open',()=>{$('#connection').textContent='iPhone connected ✓';$('#status').textContent='Controller connected'});c.on('data',action);c.on('close',()=>{$('#connection').textContent='Phone disconnected'})});peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();create()}else $('#connection').textContent='Peer error: '+e.type})}try{create()}catch(e){$('#connection').textContent=e.message}}
 setupPeer();
 let phaseTimer=0;
 function animate(t){requestAnimationFrame(animate);let dt=.016;
  // subtle idle movement and run-up pose
  batter.userData.phase+=dt;bowler.userData.phase+=dt;
  batter.userData.torso.rotation.z=Math.sin(batter.userData.phase*1.3)*.025;
+ fielders.forEach((f,i)=>{f.userData.phase+=dt;f.userData.torso.rotation.z=Math.sin(f.userData.phase*1.2+i)*.018});
  bowler.userData.torso.rotation.z=Math.sin(bowler.userData.phase*1.5)*.035;
  if(!inFlight){batter.userData.batPivot.rotation.z*=.88;batter.userData.torso.rotation.x*=.9;batter.userData.armPivots.forEach(a=>a.rotation.z*=.9);bowler.userData.armPivots[0].rotation.x*=.92}
- if(inFlight){ball.position.add(ballVel);ballVel.y-=.0035;
+ if(inFlight){
+  // Bowlers and fielders use simple joint-based movement rather than sliding models.
+  if(innings===1 && ball.position.z<8){bowler.userData.armPivots[0].rotation.x=Math.max(-1.6,bowler.userData.armPivots[0].rotation.x-.035)}
+  if(shotType!=='drive' || ballVel.x!==0){fielders.forEach((f,i)=>{const dx=ball.position.x-f.position.x,dz=ball.position.z-f.position.z;if(Math.abs(dx)+Math.abs(dz)<25){f.position.x+=Math.sign(dx)*.012;f.position.z+=Math.sign(dz)*.012;f.userData.legPivots[0].rotation.x=Math.sin(t*.018+i)*.25;f.userData.legPivots[1].rotation.x=-Math.sin(t*.018+i)*.25}})}
+  ball.position.add(ballVel);ballVel.y-=.0035;
   if(ball.position.z>9){inFlight=false;let scored=0;if(innings===1){scored=shotType==='defend'?0:(Math.abs(ball.position.x)<4?4:6);runs+=scored;if(scored===0&&shotType==='defend'){}else if(scored===0)wickets++;toast(scored?scored+' RUNS!':'DOT BALL')}else{let wicket=Math.random()<({yorker:.28,good:.18,short:.1}[choiceLength]);if(wicket)wickets++;else runs+=Math.random()<.45?1:0;toast(wicket?'WICKET!':'Delivery completed')};hud();ball.position.set(0,1.2,-8);
    if(balls>=12||wickets>=3){if(innings===1){target=runs+1;innings=2;balls=0;runs=0;wickets=0;hud();setupPhase();toast('Innings over! Your turn to bowl.')}else{toast(`Match over · Target was ${target}`);$('#status').textContent='MATCH COMPLETE'}}}
   if(ball.position.y<.22){ball.position.y=.22;ballVel.y=Math.abs(ballVel.y)*.42;ballVel.z*=.92}

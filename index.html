@@ -1,15 +1,27 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Motion Cricket 3D</title><link rel="stylesheet" href="style.css"></head>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Cricket 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
 <body class="game-body">
-<div id="hud"><div class="brand">MOTION CRICKET <span>3D</span></div>
-<div class="scoreline"><b id="runs">0</b>/<b id="wickets">0</b><small>RUNS / WICKETS</small></div>
-<div class="overline"><b id="overs">0.0</b><small>OVERS</small></div><div id="status">Loading…</div></div>
+<div id="hud">
+  <div class="brand">MOTION CRICKET <span>3D</span></div>
+  <div class="scoreline"><b id="runs">0</b>/<b id="wickets">0</b> <small>RUNS / WICKETS</small></div>
+  <div class="overline"><b id="overs">0.0</b> <small>OVERS</small></div>
+  <div id="status">Starting game…</div>
+</div>
 <div id="stage"></div>
-<div id="connect-panel" class="panel"><h2>Connect your iPhone</h2>
-<p>Open <b>controller.html</b> on your iPhone. Enter the room code shown below.</p>
-<div class="room" id="room">Starting connection…</div><p id="connection">Starting PeerJS…</p>
-<button id="start-match">Start / Reset Match</button><p class="hint">Keyboard: B = bowl · Space = bat · R = reset</p></div>
+<div id="connect-panel" class="panel">
+  <h2>Connect your iPhone</h2>
+  <p>Phone वर QR scan करा किंवा controller.html उघडून 4-अंकी code टाका.</p>
+  <div class="room" id="room">----</div><div id="room-qr" aria-label="Phone connection QR code"></div>
+  <p id="connection">Waiting for phone controller…</p>
+  <button id="start-match">Start / Reset Match</button>
+  <p class="hint">Keyboard fallback: B = bowl · Space = bat · R = reset</p>
+</div>
 <div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script type="module" src="game.js"></script></body></html>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module" src="game.js"></script>
+</body></html>
